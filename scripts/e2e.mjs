@@ -19,8 +19,8 @@ let p = await as("parent@demo.test");
 check(p.url().endsWith("/parent"), "parent lands on /parent");
 let t = await txt(p);
 check(t.includes("Coming up") && t.includes("Maya Lee"), "parent sees upcoming sessions");
-check(await p.locator("text=First Chapter Tutoring").count() > 0, "brand shows First Chapter Tutoring");
-check(t.includes("Notes from tutors") && /present|late|absent/.test(t), "parent sees notes and attendance");
+check(await p.locator("text=First Chapter").count() > 0, "brand shows First Chapter Tutoring");
+check(t.includes("Notes from teachers") && /Here|Late|Absent/.test(t), "parent sees notes and attendance");
 await p.screenshot({ path: S + "1-parent-home.png", fullPage: true });
 await p.goto(B + "/parent/book?kid=2"); // Eli
 await p.screenshot({ path: S + "2-parent-book.png", fullPage: true });
@@ -28,25 +28,26 @@ const join = p.locator("form:has(input[value=weekly]) button:has-text('Join week
 await join.click(); await p.waitForTimeout(1800);
 check((await txt(p)).includes("weekly seat"), "parent joins a weekly class: " + (await p.locator(".flash").first().innerText().catch(() => "no flash")));
 // one-off booking
-await p.goto(B + "/parent/book?kid=1");
+await p.goto(B + "/parent/book?kid=1&tab=once");
 await p.locator("button:has-text('Use make-up credit')").first().click(); await p.waitForURL(/parent\?ok=/, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(1800);
 check((await txt(p)).includes("using a make-up credit"), "Maya's one-time booking uses her make-up credit");
 // Eli has no credit: drop-in
-await p.goto(B + "/parent/book?kid=2");
+await p.goto(B + "/parent/book?kid=2&tab=once");
 await p.locator("button:has-text('Book ($60)')").first().click(); await p.waitForURL(/parent\?ok=/, { timeout: 8000 }).catch(() => {});
 check((await txt(p)).includes("$60 drop-in"), "Eli's one-time booking is a $60 drop-in");
 // free assessment for Eli
 await p.goto(B + "/parent/book?kid=2");
 check((await txt(p)).includes("free 30-minute assessment"), "book page offers a free assessment");
+await p.goto(B + "/parent/book?kid=2&tab=assess");
 await p.locator("form:has(input[value=once]) button.gold").first().click(); await p.waitForURL(/parent\?ok=/, { timeout: 8000 }).catch(() => {});
 check((await txt(p)).includes("Free assessment booked"), "parent books the free assessment");
 await p.goto(B + "/parent/book?kid=2");
 check(!(await txt(p)).includes("free 30-minute assessment"), "assessment offer disappears after booking");
 await p.goto(B + "/parent");
 // cancel
-await p.locator("tr:has-text('Thu') button:has-text(\"Can't make it\")").first().click(); await p.waitForURL(/ok=Cancelled/, { timeout: 8000 }).catch(() => {});
+await p.locator(".li[data-day^=Thu] button:has-text(\"Can't make it\")").first().click(); await p.waitForURL(/ok=Cancelled/, { timeout: 8000 }).catch(() => {});
 check((await p.locator(".flash").first().innerText()).includes("earned a make-up credit"), "cancelling 24h+ ahead earns a make-up credit");
-check((await txt(p)).includes("Make-up credits:"), "parent home shows make-up credits");
+check((await txt(p)).includes("make-up credit"), "parent home shows make-up credits");
 // billing demo
 await p.goto(B + "/parent/billing");
 await p.locator("input[name=plan_id]").nth(2).check();
@@ -77,12 +78,12 @@ let d = new Date(); for (let i = 0; i < 8; i++) { const x = new Date(d.getTime()
 const day = d.toISOString().slice(0, 10);
 await tu.goto(B + "/tutor?date=" + day);
 await tu.screenshot({ path: S + "4-tutor.png", fullPage: true });
-const hasRoster = await tu.locator("select[name^=att_]").count();
+const hasRoster = await tu.locator("input[name^=att_]").count();
 check(hasRoster > 0, "tutor sees roster on " + day);
 if (hasRoster) {
-  await tu.locator("select[name^=att_]").first().selectOption("present");
+  await tu.locator("input[name^=att_][value=present]").first().check({ force: true });
   await tu.locator("textarea[name^=note_]").first().fill("Read two chapters aloud with great expression. Practice sight words at home.");
-  await tu.click("button:has-text('Save attendance and notes')"); await tu.waitForTimeout(1800);
+  await tu.click("button:has-text('Save and send notes')"); await tu.waitForTimeout(1800);
   check((await tu.locator(".flash").first().innerText()).includes("Saved"), "tutor saves attendance + note");
 }
 // tutor cannot open admin
@@ -92,9 +93,9 @@ await tu.goto(B + "/admin"); check(tu.url().endsWith("/tutor"), "tutor redirecte
 const a = await as("admin@demo.test");
 check(a.url().endsWith("/admin"), "owner lands on dashboard");
 t = await txt(a);
-check(t.includes("Monthly recurring revenue") && t.includes("Needs attention"), "dashboard shows KPIs and needs-attention");
-check(t.includes("Drop-ins to collect") && t.includes("Eli Lee"), "dashboard lists the drop-in to collect");
-check(t.includes("Upcoming free assessments"), "dashboard lists booked assessments");
+check(t.includes("Monthly recurring revenue") && t.includes("To do"), "dashboard shows KPIs and needs-attention");
+check(t.includes("drop-in") && t.includes("Eli Lee"), "dashboard lists the drop-in to collect");
+check(t.includes("New families"), "dashboard lists booked assessments");
 await a.locator("form:has(input[name=booking_id]) button:has-text('Mark paid')").first().click(); await a.waitForURL(/ok=/, { timeout: 8000 }).catch(() => {});
 check((await txt(a)).includes("Drop-in marked paid"), "owner marks drop-in paid");
 await a.screenshot({ path: S + "5-admin-dashboard.png", fullPage: true });
@@ -110,8 +111,8 @@ await a.fill("input[name=date]", tomorrow); await a.fill("input[name=start]", st
 await a.click("form:has(input[name=date]) button:has-text('Add')"); await a.waitForTimeout(1800);
 check((await a.locator(".flash").first().innerText()).includes("Session added"), "owner adds one-off session");
 // parent books it
-await p.goto(B + "/parent/book?kid=1");
-const row = p.locator(`tr:has-text('Make-up session') >> button`);
+await p.goto(B + "/parent/book?kid=1&tab=once");
+const row = p.locator(`.li:has-text('Make-up session') >> button`);
 check(await row.count() > 0, "parent sees the make-up session");
 if (await row.count()) { await row.first().click(); await p.waitForTimeout(1800); }
 await a.goto(B + "/admin"); await a.click("button:has-text('Send due reminders now')"); await a.waitForTimeout(1800);
