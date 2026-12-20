@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
-    "start": "next start -p 3000",
+    "start": "next start -p ${PORT:-3000}",
     "seed": "node --experimental-strip-types scripts/seed.mts",
     "reminders": "curl -s -H \"Authorization: Bearer $CRON_SECRET\" ${APP_URL:-http://localhost:3000}/api/cron/reminders"
   },

@@ -30,6 +30,14 @@ Open http://localhost:3000. Every demo login uses password `demo1234`:
 Without any keys, payments and messages run in **demo mode**: checkout marks plans paid, and reminders are logged
 on the owner's Messages page instead of being sent. Copy `.env.example` to `.env.local` to turn the real services on.
 
+## Put the demo online (free)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/atriumdalton-gif/first-chapter-portal)
+
+Sign in to Render with GitHub, click the button, then **Deploy Blueprint**. It builds in about 3 to 5 minutes and gives a
+`*.onrender.com` link. The free plan sleeps after 15 minutes without visits (the first visit then takes about a minute) and
+re-creates the demo data on every restart. For real families, switch to a paid plan with a disk or to hosted Postgres.
+
 ## What it does
 
 **Parents** (kids never log in)

@@ -29,6 +29,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             )}
           </div>
         </header>
+        {process.env.DEMO_MODE && (
+          <div style={{ background: "var(--gold)", color: "var(--ink)", textAlign: "center", fontSize: ".85rem", padding: ".4rem 1rem" }}>
+            Demo version: no real payments or messages, and the sample data resets when the server restarts.
+          </div>)}
         <main>{children}</main>
       </body>
     </html>

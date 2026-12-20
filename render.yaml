@@ -1,0 +1,20 @@
+# One-click demo on Render's free plan.
+# Deploy: https://render.com/deploy?repo=https://github.com/atriumdalton-gif/first-chapter-portal
+# The free plan has no persistent disk, so the demo data is re-created every time the service starts.
+services:
+  - type: web
+    name: first-chapter-portal
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run seed && npm start
+    healthCheckPath: /login
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DEMO_MODE
+        value: "1"
+      - key: CENTER_TZ
+        value: America/Chicago
+      - key: CRON_SECRET
+        generateValue: true
